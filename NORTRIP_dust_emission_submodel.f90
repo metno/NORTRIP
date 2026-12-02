@@ -64,6 +64,8 @@
     real :: R_ploughing(num_source,num_size)
     real :: M_road_bin_balance_data_temp(num_source,num_size,num_dustbalance)
     real :: R_total(num_source,num_size)
+    real :: M_road_bin_balance_data_tau(num_source,num_size)
+
     real :: drain_factor
     integer :: loop_index(3)
     real :: h_eff_cleaning_temp(num_source,num_size)
@@ -112,6 +114,7 @@
     R_ploughing=0
     M_road_bin_balance_data_temp=0
     R_total=0
+    M_road_bin_balance_data_tau=0
 
     !Set the binned balance and emission data to 0
     M_road_bin_data=0.
@@ -435,11 +438,11 @@
                 endif
                 R_drainage(s,1:num_size)=g_road_balance_data(water_index,R_drainage_index,ti,tr,ro) &
                     *h_eff(drainage_eff_index,s,1:num_size)*dissolved_ratio_temp
-	            M_road_bin_balance_data(s,1:num_size,S_dustdrainage_index,ti_bin,tr,ro_bin)= &
+	            M_road_bin_balance_data_tau(s,1:num_size)= &
                     R_drainage(s,1:num_size)*M_road_bin_0_data(s,1:num_size)      
             enddo
         else
-            M_road_bin_balance_data(1:num_source,1:num_size,S_dustdrainage_index,ti_bin,tr,ro_bin)=0
+            M_road_bin_balance_data_tau(1:num_source,1:num_size)=0
         endif
     endif
     !--------------------------------------------------------------------------
@@ -611,6 +614,11 @@
         enddo
     endif
     
+    !Add the timescale drainage to the diagnostic
+    M_road_bin_balance_data(1:num_source,1:num_size,S_dustdrainage_index,ti_bin,tr,ro_bin) &
+        =M_road_bin_balance_data(1:num_source,1:num_size,S_dustdrainage_index,ti_bin,tr,ro_bin) &
+        +M_road_bin_balance_data_tau(1:num_source,1:num_size)
+
     !--------------------------------------------------------------------------
     !Remove any negative values in mass (round off errors)
     !--------------------------------------------------------------------------
