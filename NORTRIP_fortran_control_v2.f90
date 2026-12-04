@@ -129,6 +129,7 @@
             call NORTRIP_fill_save_array(write_count) 
             write_count = write_count+1
         end if
+
         if (NORTRIP_save_init_data_flag.and..not.use_single_road_loop_flag .and. save_init_data_as_netcdf_flag.eq.0) call NORTRIP_save_init_data
 
         if (save_output_as_netcdf_flag == 0 .or. save_output_as_netcdf_flag == 2) then !if output is to be saved as either .txt only, or both .nc and .txt
@@ -146,12 +147,16 @@
     enddo
     if (save_output_as_netcdf_flag>0 .and. NORTRIP_save_uEMEP_grid_emissions_flag ) call NORTRIP_save_gridded_emissions_netcdf
     
+    !Close netcdf file that was read
     if ( init_exists ) then
         call close_NETCDF_file(ncid_init)
     end if
 
     !Save netcdf output file(s): 
-    call NORTRIP_save_output_data_netcdf
+    if (save_output_as_netcdf_flag > 0) then
+        call NORTRIP_save_output_data_netcdf
+    end if
+
     !Save netcdf init file(s):
     if ( NORTRIP_save_init_data_flag .and. save_init_data_as_netcdf_flag.eq.1) then
         call NORTRIP_save_init_data_netcdf
